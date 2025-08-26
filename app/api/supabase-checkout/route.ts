@@ -146,9 +146,7 @@ export async function POST(request: NextRequest) {
       order_id: order.id,
       product_id: item.id,
       quantity: item.quantity,
-      price: item.price,
-      selected_color: item.selectedColor || null,
-      selected_features: item.selectedFeatures || null
+      price: item.price
     }))
     
     console.log('📦 Order items to be saved:', orderItems.map(item => ({

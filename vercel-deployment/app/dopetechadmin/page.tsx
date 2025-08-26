@@ -311,9 +311,23 @@ export default function DopeTechAdmin() {
   const handleImageUpload = async (file: File) => {
     if (!file) return
 
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
+    if (!allowedTypes.includes(file.type)) {
+      alert('Please select a valid image file (JPEG, PNG, or WebP). ICO files are not supported.')
+      return
+    }
+
+    // Validate file size (max 10MB)
+    const maxSize = 10 * 1024 * 1024 // 10MB
+    if (file.size > maxSize) {
+      alert('File size must be less than 10MB')
+      return
+    }
+
     setIsUploadingImage(true)
     try {
-      const fileExt = file.name.split('.').pop()
+      const fileExt = file.name.split('.').pop()?.toLowerCase()
       const fileName = `${Date.now()}-${file.name}`
       
       const { data, error } = await supabase.storage
@@ -904,7 +918,7 @@ export default function DopeTechAdmin() {
                       <div className="flex flex-col sm:flex-row items-stretch sm:items-center space-y-2 sm:space-y-0 sm:space-x-3">
                         <input
                           type="file"
-                          accept="image/*"
+                          accept="image/jpeg,image/jpg,image/png,image/webp"
                           onChange={(e) => {
                             const file = e.target.files?.[0]
                             if (file) {

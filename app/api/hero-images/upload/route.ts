@@ -15,6 +15,22 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 })
     }
 
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
+    if (!allowedTypes.includes(file.type)) {
+      return NextResponse.json({ 
+        error: 'Invalid file type. Please use JPEG, PNG, or WebP images. ICO files are not supported.' 
+      }, { status: 400 })
+    }
+
+    // Validate file size (max 10MB)
+    const maxSize = 10 * 1024 * 1024 // 10MB
+    if (file.size > maxSize) {
+      return NextResponse.json({ 
+        error: 'File size must be less than 10MB' 
+      }, { status: 400 })
+    }
+
     // Generate unique filename
     const fileExt = file.name.split('.').pop()?.toLowerCase()
     const fileName = `hero-${Date.now()}.${fileExt}`

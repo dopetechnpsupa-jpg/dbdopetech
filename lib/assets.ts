@@ -45,12 +45,39 @@ export async function uploadAsset(
   type: 'logo' | 'video' | 'image'
 ): Promise<{ success: boolean; url?: string; error?: string }> {
   try {
+    // Validate file type based on asset type
+    let allowedTypes: string[] = []
+    switch (type) {
+      case 'logo':
+        allowedTypes = ['image/svg+xml', 'image/png', 'image/jpeg', 'image/jpg', 'image/webp']
+        break
+      case 'image':
+        allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp']
+        break
+      case 'video':
+        allowedTypes = ['video/mp4', 'video/webm', 'video/avi']
+        break
+    }
+
+    if (!allowedTypes.includes(file.type)) {
+      return { 
+        success: false, 
+        error: `Invalid file type. For ${type} assets, please use: ${allowedTypes.join(', ')}` 
+      }
+    }
+
+    // Validate file size (max 10MB)
+    const maxSize = 10 * 1024 * 1024 // 10MB
+    if (file.size > maxSize) {
+      return { success: false, error: 'File size must be less than 10MB' }
+    }
+
     // Initialize bucket if needed
     await initializeAssetsBucket()
     
     // Create unique filename
     const timestamp = Date.now()
-    const fileExtension = file.name.split('.').pop()
+    const fileExtension = file.name.split('.').pop()?.toLowerCase()
     const fileName = `${type}/${name}_${timestamp}.${fileExtension}`
     
     // Upload file

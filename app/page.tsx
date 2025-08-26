@@ -41,6 +41,7 @@ import { getProducts, getDopePicks, getWeeklyPicks, type Product, getPrimaryImag
 import { useCart } from "@/contexts/cart-context"
 import { CartItemEditor } from "@/components/cart-item-editor"
 import { supabase } from "@/lib/supabase"
+// Force new deployment - Updated for new Supabase database - Vercel cache fix
 
 // Client-side only component to prevent hydration mismatches
 const ClientOnly = ({ children, fallback = null }: { children: React.ReactNode, fallback?: React.ReactNode }) => {

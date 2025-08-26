@@ -82,12 +82,26 @@ export function QRCodeManager() {
       return
     }
 
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
+    if (!allowedTypes.includes(selectedFile.type)) {
+      setError('Please select a valid image file (JPEG, PNG, or WebP). ICO files are not supported.')
+      return
+    }
+
+    // Validate file size (max 10MB)
+    const maxSize = 10 * 1024 * 1024 // 10MB
+    if (selectedFile.size > maxSize) {
+      setError('File size must be less than 10MB')
+      return
+    }
+
     try {
       setUploading(true)
       setError("")
 
       // Upload image to Supabase Storage
-      const fileExt = selectedFile.name.split('.').pop()
+      const fileExt = selectedFile.name.split('.').pop()?.toLowerCase()
       const fileName = `${Date.now()}.${fileExt}`
       const { data: uploadData, error: uploadError } = await supabase.storage
         .from('qr-codes')
@@ -220,7 +234,7 @@ export function QRCodeManager() {
             <div className="border-2 border-dashed border-white/20 rounded-lg p-8 sm:p-10 text-center hover:border-blue-500/50 transition-colors bg-white/5">
               <input
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/jpg,image/png,image/webp"
                 onChange={handleFileSelect}
                 className="hidden"
                 id="qr-upload"

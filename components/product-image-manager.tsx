@@ -35,19 +35,33 @@ export function ProductImageManager({ productId, onImagesChange, initialImages =
   const handleImageUpload = async (file: File) => {
     if (!file) return
 
+    // Validate file type
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
+    if (!allowedTypes.includes(file.type)) {
+      alert('Please select a valid image file (JPEG, PNG, or WebP). ICO files are not supported.')
+      return
+    }
+
+    // Validate file size (max 10MB)
+    const maxSize = 10 * 1024 * 1024 // 10MB
+    if (file.size > maxSize) {
+      alert('File size must be less than 10MB')
+      return
+    }
+
     setIsUploading(true)
     setUploadProgress(0)
 
     try {
       // Create a unique filename
-      const fileExt = file.name.split('.').pop()
+      const fileExt = file.name.split('.').pop()?.toLowerCase()
       const fileName = `${productId || 'temp'}-${Date.now()}.${fileExt}`
       const filePath = `product-images/${fileName}`
 
       // Upload to Supabase Storage
       const { data: uploadData, error: uploadError } = await supabase.storage
-        .from('assets')
-        .upload(filePath, file, {
+        .from('product-images')
+        .upload(fileName, file, {
           cacheControl: '3600',
           upsert: false
         })
@@ -60,8 +74,8 @@ export function ProductImageManager({ productId, onImagesChange, initialImages =
 
       // Get the public URL
       const { data: urlData } = supabase.storage
-        .from('assets')
-        .getPublicUrl(filePath)
+        .from('product-images')
+        .getPublicUrl(fileName)
 
       const imageUrl = urlData.publicUrl
 
@@ -177,7 +191,7 @@ export function ProductImageManager({ productId, onImagesChange, initialImages =
         <div className="flex items-center space-x-2">
           <input
             type="file"
-            accept="image/*"
+                            accept="image/jpeg,image/jpg,image/png,image/webp"
             onChange={(e) => {
               const file = e.target.files?.[0]
               if (file) {

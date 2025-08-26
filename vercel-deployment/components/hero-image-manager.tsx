@@ -351,7 +351,7 @@ export function HeroImageManager() {
             <div className="relative">
               <Input
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/jpg,image/png,image/webp"
                 onChange={handleFileUpload}
                 disabled={uploading}
                 className="file:text-blue-500 file:hover:text-blue-600 file:font-semibold file:bg-transparent file:border-0 file:py-2 sm:file:py-3 file:px-3 sm:file:px-4 file:rounded-lg file:cursor-pointer file:transition-colors file:duration-200 border-white/20 bg-white/10 text-white h-12 sm:h-14 text-sm sm:text-base"
